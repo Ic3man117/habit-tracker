@@ -4,6 +4,17 @@ import 'package:firebase_core/firebase_core.dart';
 
 import '../database/app_database.dart';
 
+T? _findById<T>(
+  Iterable<T> items,
+  int id,
+  int Function(T item) getId,
+) {
+  for (final item in items) {
+    if (getId(item) == id) return item;
+  }
+  return null;
+}
+
 class SyncService {
   SyncService(this.database);
 
@@ -55,7 +66,7 @@ class SyncService {
       final remoteUpdated = DateTime.fromMillisecondsSinceEpoch(
         (data['updatedAt'] as num?)?.toInt() ?? 0,
       );
-      final local = localItems.where((habit) => habit.id == id).firstOrNull;
+      final local = _findById(localItems, id, (habit) => habit.id);
       if (local == null || remoteUpdated.isAfter(local.updatedAt)) {
         await database.upsertSyncedHabit(
           id: id,
@@ -113,7 +124,7 @@ class SyncService {
       final remoteUpdated = DateTime.fromMillisecondsSinceEpoch(
         (data['updatedAt'] as num?)?.toInt() ?? 0,
       );
-      final local = localItems.where((task) => task.id == id).firstOrNull;
+      final local = _findById(localItems, id, (task) => task.id);
       if (local == null || remoteUpdated.isAfter(local.updatedAt)) {
         await database.upsertSyncedTask(
           id: id,
@@ -162,7 +173,7 @@ class SyncService {
       final remoteUpdated = DateTime.fromMillisecondsSinceEpoch(
         (data['updatedAt'] as num?)?.toInt() ?? 0,
       );
-      final local = localItems.where((entry) => entry.id == id).firstOrNull;
+      final local = _findById(localItems, id, (entry) => entry.id);
       if (local == null || remoteUpdated.isAfter(local.updatedAt)) {
         await database.upsertSyncedJournalEntry(
           id: id,

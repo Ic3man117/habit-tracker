@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 enum Persona {
   warrior('Warrior', Color(0xFF9C7CFF)),
