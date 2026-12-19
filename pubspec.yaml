@@ -1,0 +1,55 @@
+name: system_leveler
+description: |
+  SystemLeveler — An offline-first, gamified productivity app (Hybrid habit tracker,
+  to-do list, and note-taking tool) with a Solo Leveling / RPG interface.
+  Features the "21-Day Awakening," EXP rewards, System Guidance notifications,
+  Persona theming, drift local DB, and Firebase sync.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: ">=3.16.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State management
+  flutter_riverpod: ^2.4.9
+
+  # Local database (offline-first)
+  drift: ^2.19.0
+  sqlite3_flutter_libs: ^0.5.14
+  path_provider: ^2.1.2
+  path: ^1.9.0
+
+  # Firebase (remote sync layer)
+  firebase_core: ^2.24.0
+  firebase_auth: ^4.17.0
+  cloud_firestore: ^4.15.0
+  connectivity_plus: ^5.0.2
+
+  # Utilities
+  uuid: ^4.3.3
+  intl: ^0.18.1
+  equatable: ^2.0.5
+
+  # UI / animations
+  lottie: ^2.7.0
+  animate_do: ^3.0.2
+  google_fonts: ^6.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  drift_dev: ^2.19.0
+  build_runner: ^2.4.7
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/animations/
