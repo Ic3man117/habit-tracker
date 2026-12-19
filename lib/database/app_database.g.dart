@@ -44,6 +44,28 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _legacyStreakMeta = const VerificationMeta(
+    'legacyStreak',
+  );
+  @override
+  late final GeneratedColumn<int> legacyStreak = GeneratedColumn<int>(
+    'legacy_streak',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _legacyStreakThroughMeta =
+      const VerificationMeta('legacyStreakThrough');
+  @override
+  late final GeneratedColumn<String> legacyStreakThrough =
+      GeneratedColumn<String>(
+        'legacy_streak_through',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _targetDaysMeta = const VerificationMeta(
     'targetDays',
   );
@@ -88,6 +110,8 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
     id,
     title,
     streak,
+    legacyStreak,
+    legacyStreakThrough,
     targetDays,
     completedToday,
     updatedAt,
@@ -119,6 +143,24 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
       context.handle(
         _streakMeta,
         streak.isAcceptableOrUnknown(data['streak']!, _streakMeta),
+      );
+    }
+    if (data.containsKey('legacy_streak')) {
+      context.handle(
+        _legacyStreakMeta,
+        legacyStreak.isAcceptableOrUnknown(
+          data['legacy_streak']!,
+          _legacyStreakMeta,
+        ),
+      );
+    }
+    if (data.containsKey('legacy_streak_through')) {
+      context.handle(
+        _legacyStreakThroughMeta,
+        legacyStreakThrough.isAcceptableOrUnknown(
+          data['legacy_streak_through']!,
+          _legacyStreakThroughMeta,
+        ),
       );
     }
     if (data.containsKey('target_days')) {
@@ -163,6 +205,14 @@ class $HabitsTable extends Habits with TableInfo<$HabitsTable, Habit> {
         DriftSqlType.int,
         data['${effectivePrefix}streak'],
       )!,
+      legacyStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}legacy_streak'],
+      ),
+      legacyStreakThrough: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}legacy_streak_through'],
+      ),
       targetDays: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}target_days'],
@@ -188,6 +238,8 @@ class Habit extends DataClass implements Insertable<Habit> {
   final int id;
   final String title;
   final int streak;
+  final int? legacyStreak;
+  final String? legacyStreakThrough;
   final int targetDays;
   final bool completedToday;
   final DateTime updatedAt;
@@ -195,6 +247,8 @@ class Habit extends DataClass implements Insertable<Habit> {
     required this.id,
     required this.title,
     required this.streak,
+    this.legacyStreak,
+    this.legacyStreakThrough,
     required this.targetDays,
     required this.completedToday,
     required this.updatedAt,
@@ -205,6 +259,12 @@ class Habit extends DataClass implements Insertable<Habit> {
     map['id'] = Variable<int>(id);
     map['title'] = Variable<String>(title);
     map['streak'] = Variable<int>(streak);
+    if (!nullToAbsent || legacyStreak != null) {
+      map['legacy_streak'] = Variable<int>(legacyStreak);
+    }
+    if (!nullToAbsent || legacyStreakThrough != null) {
+      map['legacy_streak_through'] = Variable<String>(legacyStreakThrough);
+    }
     map['target_days'] = Variable<int>(targetDays);
     map['completed_today'] = Variable<bool>(completedToday);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -216,6 +276,12 @@ class Habit extends DataClass implements Insertable<Habit> {
       id: Value(id),
       title: Value(title),
       streak: Value(streak),
+      legacyStreak: legacyStreak == null && nullToAbsent
+          ? const Value.absent()
+          : Value(legacyStreak),
+      legacyStreakThrough: legacyStreakThrough == null && nullToAbsent
+          ? const Value.absent()
+          : Value(legacyStreakThrough),
       targetDays: Value(targetDays),
       completedToday: Value(completedToday),
       updatedAt: Value(updatedAt),
@@ -231,6 +297,10 @@ class Habit extends DataClass implements Insertable<Habit> {
       id: serializer.fromJson<int>(json['id']),
       title: serializer.fromJson<String>(json['title']),
       streak: serializer.fromJson<int>(json['streak']),
+      legacyStreak: serializer.fromJson<int?>(json['legacyStreak']),
+      legacyStreakThrough: serializer.fromJson<String?>(
+        json['legacyStreakThrough'],
+      ),
       targetDays: serializer.fromJson<int>(json['targetDays']),
       completedToday: serializer.fromJson<bool>(json['completedToday']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -243,6 +313,8 @@ class Habit extends DataClass implements Insertable<Habit> {
       'id': serializer.toJson<int>(id),
       'title': serializer.toJson<String>(title),
       'streak': serializer.toJson<int>(streak),
+      'legacyStreak': serializer.toJson<int?>(legacyStreak),
+      'legacyStreakThrough': serializer.toJson<String?>(legacyStreakThrough),
       'targetDays': serializer.toJson<int>(targetDays),
       'completedToday': serializer.toJson<bool>(completedToday),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -253,6 +325,8 @@ class Habit extends DataClass implements Insertable<Habit> {
     int? id,
     String? title,
     int? streak,
+    Value<int?> legacyStreak = const Value.absent(),
+    Value<String?> legacyStreakThrough = const Value.absent(),
     int? targetDays,
     bool? completedToday,
     DateTime? updatedAt,
@@ -260,6 +334,10 @@ class Habit extends DataClass implements Insertable<Habit> {
     id: id ?? this.id,
     title: title ?? this.title,
     streak: streak ?? this.streak,
+    legacyStreak: legacyStreak.present ? legacyStreak.value : this.legacyStreak,
+    legacyStreakThrough: legacyStreakThrough.present
+        ? legacyStreakThrough.value
+        : this.legacyStreakThrough,
     targetDays: targetDays ?? this.targetDays,
     completedToday: completedToday ?? this.completedToday,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -269,6 +347,12 @@ class Habit extends DataClass implements Insertable<Habit> {
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
       streak: data.streak.present ? data.streak.value : this.streak,
+      legacyStreak: data.legacyStreak.present
+          ? data.legacyStreak.value
+          : this.legacyStreak,
+      legacyStreakThrough: data.legacyStreakThrough.present
+          ? data.legacyStreakThrough.value
+          : this.legacyStreakThrough,
       targetDays: data.targetDays.present
           ? data.targetDays.value
           : this.targetDays,
@@ -285,6 +369,8 @@ class Habit extends DataClass implements Insertable<Habit> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('streak: $streak, ')
+          ..write('legacyStreak: $legacyStreak, ')
+          ..write('legacyStreakThrough: $legacyStreakThrough, ')
           ..write('targetDays: $targetDays, ')
           ..write('completedToday: $completedToday, ')
           ..write('updatedAt: $updatedAt')
@@ -293,8 +379,16 @@ class Habit extends DataClass implements Insertable<Habit> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, title, streak, targetDays, completedToday, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    streak,
+    legacyStreak,
+    legacyStreakThrough,
+    targetDays,
+    completedToday,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -302,6 +396,8 @@ class Habit extends DataClass implements Insertable<Habit> {
           other.id == this.id &&
           other.title == this.title &&
           other.streak == this.streak &&
+          other.legacyStreak == this.legacyStreak &&
+          other.legacyStreakThrough == this.legacyStreakThrough &&
           other.targetDays == this.targetDays &&
           other.completedToday == this.completedToday &&
           other.updatedAt == this.updatedAt);
@@ -311,6 +407,8 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
   final Value<int> id;
   final Value<String> title;
   final Value<int> streak;
+  final Value<int?> legacyStreak;
+  final Value<String?> legacyStreakThrough;
   final Value<int> targetDays;
   final Value<bool> completedToday;
   final Value<DateTime> updatedAt;
@@ -318,6 +416,8 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     this.id = const Value.absent(),
     this.title = const Value.absent(),
     this.streak = const Value.absent(),
+    this.legacyStreak = const Value.absent(),
+    this.legacyStreakThrough = const Value.absent(),
     this.targetDays = const Value.absent(),
     this.completedToday = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -326,6 +426,8 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     this.id = const Value.absent(),
     required String title,
     this.streak = const Value.absent(),
+    this.legacyStreak = const Value.absent(),
+    this.legacyStreakThrough = const Value.absent(),
     this.targetDays = const Value.absent(),
     this.completedToday = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -334,6 +436,8 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     Expression<int>? id,
     Expression<String>? title,
     Expression<int>? streak,
+    Expression<int>? legacyStreak,
+    Expression<String>? legacyStreakThrough,
     Expression<int>? targetDays,
     Expression<bool>? completedToday,
     Expression<DateTime>? updatedAt,
@@ -342,6 +446,9 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
       if (id != null) 'id': id,
       if (title != null) 'title': title,
       if (streak != null) 'streak': streak,
+      if (legacyStreak != null) 'legacy_streak': legacyStreak,
+      if (legacyStreakThrough != null)
+        'legacy_streak_through': legacyStreakThrough,
       if (targetDays != null) 'target_days': targetDays,
       if (completedToday != null) 'completed_today': completedToday,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -352,6 +459,8 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     Value<int>? id,
     Value<String>? title,
     Value<int>? streak,
+    Value<int?>? legacyStreak,
+    Value<String?>? legacyStreakThrough,
     Value<int>? targetDays,
     Value<bool>? completedToday,
     Value<DateTime>? updatedAt,
@@ -360,6 +469,8 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
       id: id ?? this.id,
       title: title ?? this.title,
       streak: streak ?? this.streak,
+      legacyStreak: legacyStreak ?? this.legacyStreak,
+      legacyStreakThrough: legacyStreakThrough ?? this.legacyStreakThrough,
       targetDays: targetDays ?? this.targetDays,
       completedToday: completedToday ?? this.completedToday,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -377,6 +488,14 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
     }
     if (streak.present) {
       map['streak'] = Variable<int>(streak.value);
+    }
+    if (legacyStreak.present) {
+      map['legacy_streak'] = Variable<int>(legacyStreak.value);
+    }
+    if (legacyStreakThrough.present) {
+      map['legacy_streak_through'] = Variable<String>(
+        legacyStreakThrough.value,
+      );
     }
     if (targetDays.present) {
       map['target_days'] = Variable<int>(targetDays.value);
@@ -396,9 +515,234 @@ class HabitsCompanion extends UpdateCompanion<Habit> {
           ..write('id: $id, ')
           ..write('title: $title, ')
           ..write('streak: $streak, ')
+          ..write('legacyStreak: $legacyStreak, ')
+          ..write('legacyStreakThrough: $legacyStreakThrough, ')
           ..write('targetDays: $targetDays, ')
           ..write('completedToday: $completedToday, ')
           ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HabitCompletionsTable extends HabitCompletions
+    with TableInfo<$HabitCompletionsTable, HabitCompletion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HabitCompletionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _habitIdMeta = const VerificationMeta(
+    'habitId',
+  );
+  @override
+  late final GeneratedColumn<int> habitId = GeneratedColumn<int>(
+    'habit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _completedOnMeta = const VerificationMeta(
+    'completedOn',
+  );
+  @override
+  late final GeneratedColumn<String> completedOn = GeneratedColumn<String>(
+    'completed_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [habitId, completedOn];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'habit_completions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HabitCompletion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('habit_id')) {
+      context.handle(
+        _habitIdMeta,
+        habitId.isAcceptableOrUnknown(data['habit_id']!, _habitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_habitIdMeta);
+    }
+    if (data.containsKey('completed_on')) {
+      context.handle(
+        _completedOnMeta,
+        completedOn.isAcceptableOrUnknown(
+          data['completed_on']!,
+          _completedOnMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_completedOnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {habitId, completedOn};
+  @override
+  HabitCompletion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HabitCompletion(
+      habitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}habit_id'],
+      )!,
+      completedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}completed_on'],
+      )!,
+    );
+  }
+
+  @override
+  $HabitCompletionsTable createAlias(String alias) {
+    return $HabitCompletionsTable(attachedDatabase, alias);
+  }
+}
+
+class HabitCompletion extends DataClass implements Insertable<HabitCompletion> {
+  final int habitId;
+  final String completedOn;
+  const HabitCompletion({required this.habitId, required this.completedOn});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['habit_id'] = Variable<int>(habitId);
+    map['completed_on'] = Variable<String>(completedOn);
+    return map;
+  }
+
+  HabitCompletionsCompanion toCompanion(bool nullToAbsent) {
+    return HabitCompletionsCompanion(
+      habitId: Value(habitId),
+      completedOn: Value(completedOn),
+    );
+  }
+
+  factory HabitCompletion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HabitCompletion(
+      habitId: serializer.fromJson<int>(json['habitId']),
+      completedOn: serializer.fromJson<String>(json['completedOn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'habitId': serializer.toJson<int>(habitId),
+      'completedOn': serializer.toJson<String>(completedOn),
+    };
+  }
+
+  HabitCompletion copyWith({int? habitId, String? completedOn}) =>
+      HabitCompletion(
+        habitId: habitId ?? this.habitId,
+        completedOn: completedOn ?? this.completedOn,
+      );
+  HabitCompletion copyWithCompanion(HabitCompletionsCompanion data) {
+    return HabitCompletion(
+      habitId: data.habitId.present ? data.habitId.value : this.habitId,
+      completedOn: data.completedOn.present
+          ? data.completedOn.value
+          : this.completedOn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HabitCompletion(')
+          ..write('habitId: $habitId, ')
+          ..write('completedOn: $completedOn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(habitId, completedOn);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HabitCompletion &&
+          other.habitId == this.habitId &&
+          other.completedOn == this.completedOn);
+}
+
+class HabitCompletionsCompanion extends UpdateCompanion<HabitCompletion> {
+  final Value<int> habitId;
+  final Value<String> completedOn;
+  final Value<int> rowid;
+  const HabitCompletionsCompanion({
+    this.habitId = const Value.absent(),
+    this.completedOn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HabitCompletionsCompanion.insert({
+    required int habitId,
+    required String completedOn,
+    this.rowid = const Value.absent(),
+  }) : habitId = Value(habitId),
+       completedOn = Value(completedOn);
+  static Insertable<HabitCompletion> custom({
+    Expression<int>? habitId,
+    Expression<String>? completedOn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (habitId != null) 'habit_id': habitId,
+      if (completedOn != null) 'completed_on': completedOn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HabitCompletionsCompanion copyWith({
+    Value<int>? habitId,
+    Value<String>? completedOn,
+    Value<int>? rowid,
+  }) {
+    return HabitCompletionsCompanion(
+      habitId: habitId ?? this.habitId,
+      completedOn: completedOn ?? this.completedOn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (habitId.present) {
+      map['habit_id'] = Variable<int>(habitId.value);
+    }
+    if (completedOn.present) {
+      map['completed_on'] = Variable<String>(completedOn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HabitCompletionsCompanion(')
+          ..write('habitId: $habitId, ')
+          ..write('completedOn: $completedOn, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -1282,6 +1626,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $HabitsTable habits = $HabitsTable(this);
+  late final $HabitCompletionsTable habitCompletions = $HabitCompletionsTable(
+    this,
+  );
   late final $QuestTasksTable questTasks = $QuestTasksTable(this);
   late final $JournalEntriesTable journalEntries = $JournalEntriesTable(this);
   late final $SyncTombstonesTable syncTombstones = $SyncTombstonesTable(this);
@@ -1291,6 +1638,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     habits,
+    habitCompletions,
     questTasks,
     journalEntries,
     syncTombstones,
@@ -1301,6 +1649,8 @@ typedef $$HabitsTableCreateCompanionBuilder = HabitsCompanion Function({
   Value<int> id,
   required String title,
   Value<int> streak,
+  Value<int?> legacyStreak,
+  Value<String?> legacyStreakThrough,
   Value<int> targetDays,
   Value<bool> completedToday,
   Value<DateTime> updatedAt,
@@ -1309,6 +1659,8 @@ typedef $$HabitsTableUpdateCompanionBuilder = HabitsCompanion Function({
   Value<int> id,
   Value<String> title,
   Value<int> streak,
+  Value<int?> legacyStreak,
+  Value<String?> legacyStreakThrough,
   Value<int> targetDays,
   Value<bool> completedToday,
   Value<DateTime> updatedAt,
@@ -1335,6 +1687,16 @@ class $$HabitsTableFilterComposer
 
   ColumnFilters<int> get streak => $composableBuilder(
     column: $table.streak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get legacyStreak => $composableBuilder(
+    column: $table.legacyStreak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get legacyStreakThrough => $composableBuilder(
+    column: $table.legacyStreakThrough,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1378,6 +1740,16 @@ class $$HabitsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get legacyStreak => $composableBuilder(
+    column: $table.legacyStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get legacyStreakThrough => $composableBuilder(
+    column: $table.legacyStreakThrough,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get targetDays => $composableBuilder(
     column: $table.targetDays,
     builder: (column) => ColumnOrderings(column),
@@ -1411,6 +1783,16 @@ class $$HabitsTableAnnotationComposer
 
   GeneratedColumn<int> get streak =>
       $composableBuilder(column: $table.streak, builder: (column) => column);
+
+  GeneratedColumn<int> get legacyStreak => $composableBuilder(
+    column: $table.legacyStreak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get legacyStreakThrough => $composableBuilder(
+    column: $table.legacyStreakThrough,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get targetDays => $composableBuilder(
     column: $table.targetDays,
@@ -1457,6 +1839,8 @@ class $$HabitsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<int> streak = const Value.absent(),
+                Value<int?> legacyStreak = const Value.absent(),
+                Value<String?> legacyStreakThrough = const Value.absent(),
                 Value<int> targetDays = const Value.absent(),
                 Value<bool> completedToday = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -1464,6 +1848,8 @@ class $$HabitsTableTableManager
                 id: id,
                 title: title,
                 streak: streak,
+                legacyStreak: legacyStreak,
+                legacyStreakThrough: legacyStreakThrough,
                 targetDays: targetDays,
                 completedToday: completedToday,
                 updatedAt: updatedAt,
@@ -1473,6 +1859,8 @@ class $$HabitsTableTableManager
                 Value<int> id = const Value.absent(),
                 required String title,
                 Value<int> streak = const Value.absent(),
+                Value<int?> legacyStreak = const Value.absent(),
+                Value<String?> legacyStreakThrough = const Value.absent(),
                 Value<int> targetDays = const Value.absent(),
                 Value<bool> completedToday = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -1480,6 +1868,8 @@ class $$HabitsTableTableManager
                 id: id,
                 title: title,
                 streak: streak,
+                legacyStreak: legacyStreak,
+                legacyStreakThrough: legacyStreakThrough,
                 targetDays: targetDays,
                 completedToday: completedToday,
                 updatedAt: updatedAt,
@@ -1513,6 +1903,166 @@ typedef $$HabitsTableProcessedTableManager =
       $$HabitsTableUpdateCompanionBuilder,
       (Habit, BaseReferences<_$AppDatabase, $HabitsTable, Habit>),
       Habit,
+      PrefetchHooks Function()
+    >;
+typedef $$HabitCompletionsTableCreateCompanionBuilder =
+    HabitCompletionsCompanion Function({
+      required int habitId,
+      required String completedOn,
+      Value<int> rowid,
+    });
+typedef $$HabitCompletionsTableUpdateCompanionBuilder =
+    HabitCompletionsCompanion Function({
+      Value<int> habitId,
+      Value<String> completedOn,
+      Value<int> rowid,
+    });
+
+class $$HabitCompletionsTableFilterComposer
+    extends Composer<_$AppDatabase, $HabitCompletionsTable> {
+  $$HabitCompletionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get habitId => $composableBuilder(
+    column: $table.habitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get completedOn => $composableBuilder(
+    column: $table.completedOn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HabitCompletionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $HabitCompletionsTable> {
+  $$HabitCompletionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get habitId => $composableBuilder(
+    column: $table.habitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get completedOn => $composableBuilder(
+    column: $table.completedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HabitCompletionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HabitCompletionsTable> {
+  $$HabitCompletionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get habitId =>
+      $composableBuilder(column: $table.habitId, builder: (column) => column);
+
+  GeneratedColumn<String> get completedOn => $composableBuilder(
+    column: $table.completedOn,
+    builder: (column) => column,
+  );
+}
+
+class $$HabitCompletionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HabitCompletionsTable,
+          HabitCompletion,
+          $$HabitCompletionsTableFilterComposer,
+          $$HabitCompletionsTableOrderingComposer,
+          $$HabitCompletionsTableAnnotationComposer,
+          $$HabitCompletionsTableCreateCompanionBuilder,
+          $$HabitCompletionsTableUpdateCompanionBuilder,
+          (
+            HabitCompletion,
+            BaseReferences<
+              _$AppDatabase,
+              $HabitCompletionsTable,
+              HabitCompletion
+            >,
+          ),
+          HabitCompletion,
+          PrefetchHooks Function()
+        > {
+  $$HabitCompletionsTableTableManager(
+    _$AppDatabase db,
+    $HabitCompletionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HabitCompletionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HabitCompletionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HabitCompletionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> habitId = const Value.absent(),
+                Value<String> completedOn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HabitCompletionsCompanion(
+                habitId: habitId,
+                completedOn: completedOn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int habitId,
+                required String completedOn,
+                Value<int> rowid = const Value.absent(),
+              }) => HabitCompletionsCompanion.insert(
+                habitId: habitId,
+                completedOn: completedOn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HabitCompletionsTable, HabitCompletion>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HabitCompletionsTable,
+                    HabitCompletion
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HabitCompletionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HabitCompletionsTable,
+      HabitCompletion,
+      $$HabitCompletionsTableFilterComposer,
+      $$HabitCompletionsTableOrderingComposer,
+      $$HabitCompletionsTableAnnotationComposer,
+      $$HabitCompletionsTableCreateCompanionBuilder,
+      $$HabitCompletionsTableUpdateCompanionBuilder,
+      (
+        HabitCompletion,
+        BaseReferences<_$AppDatabase, $HabitCompletionsTable, HabitCompletion>,
+      ),
+      HabitCompletion,
       PrefetchHooks Function()
     >;
 typedef $$QuestTasksTableCreateCompanionBuilder = QuestTasksCompanion Function({
@@ -2061,6 +2611,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$HabitsTableTableManager get habits =>
       $$HabitsTableTableManager(_db, _db.habits);
+  $$HabitCompletionsTableTableManager get habitCompletions =>
+      $$HabitCompletionsTableTableManager(_db, _db.habitCompletions);
   $$QuestTasksTableTableManager get questTasks =>
       $$QuestTasksTableTableManager(_db, _db.questTasks);
   $$JournalEntriesTableTableManager get journalEntries =>

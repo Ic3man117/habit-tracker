@@ -40,6 +40,9 @@ class SyncService {
         'streak': habit.streak,
         'targetDays': habit.targetDays,
         'completedToday': habit.completedToday,
+        'legacyStreak': habit.legacyStreak,
+        'legacyStreakThrough': habit.legacyStreakThrough,
+        'completionDates': await database.getHabitCompletionDates(habit.id),
         'updatedAt': habit.updatedAt.millisecondsSinceEpoch,
       }, SetOptions(merge: true));
     }
@@ -61,6 +64,13 @@ class SyncService {
           targetDays: (data['targetDays'] as num?)?.toInt() ?? 21,
           completedToday: (data['completedToday'] as bool?) ?? false,
           updatedAt: remoteUpdated,
+          legacyStreak: (data['legacyStreak'] as num?)?.toInt(),
+          legacyStreakThrough: data['legacyStreakThrough'] as String?,
+          completionDates:
+              (data['completionDates'] as List<dynamic>?)
+                  ?.whereType<String>()
+                  .toList() ??
+              const [],
         );
       }
     }
@@ -78,9 +88,11 @@ class SyncService {
     }
 
     final tombstoneCollection = _collection(uid, 'tombstones');
-    final tombstones = await database.customSelect(
-      'SELECT entityType, entityId, deletedAt FROM sync_tombstones',
-    ).get();
+    final tombstones = await database
+        .customSelect(
+          'SELECT entityType, entityId, deletedAt FROM sync_tombstones',
+        )
+        .get();
     for (final row in tombstones) {
       final entityType = row.read<String>('entityType');
       final entityId = row.read<int>('entityId');
@@ -125,9 +137,11 @@ class SyncService {
     }
 
     final tombstoneCollection = _collection(uid, 'tombstones');
-    final tombstones = await database.customSelect(
-      'SELECT entityType, entityId, deletedAt FROM sync_tombstones',
-    ).get();
+    final tombstones = await database
+        .customSelect(
+          'SELECT entityType, entityId, deletedAt FROM sync_tombstones',
+        )
+        .get();
     for (final row in tombstones) {
       final entityType = row.read<String>('entityType');
       final entityId = row.read<int>('entityId');
