@@ -8,7 +8,7 @@ Material 3, Riverpod, drift (SQLite), and Firebase sync.
 - **21-Day Awakening** — commit to habits, build streaks, "awaken" at 21 days.
 - **RPG Reward System** — EXP, levels, badges (Week Warrior, Awakened, Level 5/10, Task Master…).
 - **System Guidance** — level-up popups + reward toasts (dopamine hits).
-- **Persona Theming** — Warrior (purple), Mage (indigo), Rogue (orange), Paladin (blue), Aesthetic (pink).
+- **Persona Theming** — Warrior (blue), Mage (purple), Rogue (violet), Paladin (gold), Aesthetic (cyan).
 - **Offline-First** — all writes hit the local drift DB; Firebase syncs when online (last-write-wins).
 - **Light/Dark mode** preserves the active Persona accent via a custom `ThemeExtension`.
 
@@ -51,6 +51,7 @@ lib/
   screens/
     onboarding_screen.dart       # Persona + name selection (Awakening)
     system_dashboard.dart        # SYSTEM screen: EXP bar, quests, tasks
+    notes_screen.dart            # Daily journal / notes
   widgets/
     exp_bar.dart                 # RPG EXP progress bar
     habit_card.dart              # Streak + 21-day progress card
@@ -92,11 +93,11 @@ lib/
 ## Persona accents (preserved across Light/Dark)
 | Persona | Accent |
 |---------|--------|
-| Warrior | Dark purple |
-| Mage | Deep indigo |
-| Rogue | Dark orange |
-| Paladin | Deep blue |
-| Aesthetic | Pink |
+| Warrior | Glowing system blue |
+| Mage | Arcane purple |
+| Rogue | Shadow violet |
+| Paladin | Holy gold |
+| Aesthetic | Moonlight cyan |
 
 Switching Light/Dark mode keeps the active Persona's colors because `PersonaTheme` is a `ThemeExtension` applied on top of the Material 3 color seed.
 
