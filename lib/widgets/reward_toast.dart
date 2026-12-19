@@ -25,9 +25,9 @@ class RewardToast extends StatelessWidget {
       color: Colors.transparent,
       child: Container(
         margin: const EdgeInsets.all(16),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: theme.cardColor,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: accent.secondary, width: 1.5),
           boxShadow: [
@@ -40,10 +40,17 @@ class RewardToast extends StatelessWidget {
         ),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: accent.primaryContainer,
-              child: Icon(reward.icon, color: accent.primary, size: 26),
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: accent.primaryContainer.withOpacity(0.3),
+                shape: BoxShape.circle,
+                border: Border.all(color: accent.primary, width: 1.5),
+              ),
+              child: Center(
+                child: Icon(reward.icon, color: accent.primary, size: 26),
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -58,16 +65,17 @@ class RewardToast extends StatelessWidget {
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: accent.primary,
-                          letterSpacing: 1.2,
+                          letterSpacing: 1.5,
                         ),
                       ),
                       if (reward.expBonus > 0) ...[
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: accent.success.withOpacity(0.15),
                             borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: accent.success.withOpacity(0.4)),
                           ),
                           child: Text(
                             '+${reward.expBonus} EXP',
@@ -75,6 +83,7 @@ class RewardToast extends StatelessWidget {
                               color: accent.success,
                               fontWeight: FontWeight.w800,
                               fontSize: 11,
+                              letterSpacing: 0.5,
                             ),
                           ),
                         ),
@@ -87,13 +96,15 @@ class RewardToast extends StatelessWidget {
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: theme.colorScheme.onSurface,
+                      letterSpacing: 0.5,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     reward.description,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withOpacity(0.65),
+                      color: theme.colorScheme.onSurfaceMuted,
+                      letterSpacing: 0.3,
                     ),
                   ),
                 ],
@@ -101,7 +112,7 @@ class RewardToast extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Icons.close, size: 18),
-              color: theme.colorScheme.onSurface.withOpacity(0.5),
+              color: theme.colorScheme.onSurfaceMuted.withOpacity(0.6),
               onPressed: onDismiss,
               visualDensity: VisualDensity.compact,
             ),

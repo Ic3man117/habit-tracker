@@ -10,7 +10,7 @@ import 'package:system_leveler/providers/reward_provider.dart';
 import 'package:system_leveler/providers/theme_provider.dart';
 
 /// Onboarding / Login: user chooses their Persona (theme accent) and name.
-/// This is the "Awakening" entry point.
+/// This is the "Awakening" entry point — styled like Solo Leveling's system interface.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -32,6 +32,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final accent = theme.extension<PersonaTheme>() ?? const PersonaTheme.forPersona(Persona.warrior);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: Container(
@@ -39,8 +40,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: isDark(context)
-                ? [const Color(0xFF0E1116), const Color(0xFF171A21)]
+            colors: isDark
+                ? [const Color(0xFF08090C), const Color(0xFF0A0B10)]
                 : [const Color(0xFFF5F7FA), const Color(0xFFE9EEF5)],
           ),
         ),
@@ -52,53 +53,72 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const SizedBox(height: 40),
+                  // SYSTEM header
                   Text(
                     'SYSTEM',
                     style: theme.textTheme.displaySmall?.copyWith(
                       color: accent.primary,
                       fontWeight: FontWeight.w900,
-                      letterSpacing: 4,
+                      letterSpacing: 6,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Initialize your awakening.',
                     style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.colorScheme.onSurface.withOpacity(0.7),
+                      color: accent.secondary,
                       letterSpacing: 2,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 48),
+                  const SizedBox(height: 56),
 
-                  // Persona selection
-                  Text(
-                    'Choose your Persona',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: theme.colorScheme.onSurface,
+                  // Persona selection card
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: accent.outline, width: 1.5),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: Persona.values.map((p) {
-                      final selected = _selected == p;
-                      final themeData = PersonaTheme.forPersona(p);
-                      return ChoiceChip(
-                        label: Text(PersonaTheme.personaLabel(p)),
-                        selected: selected,
-                        selectedColor: themeData.primary,
-                        labelStyle: TextStyle(
-                          color: selected ? themeData.onPrimary : theme.colorScheme.onSurface,
-                          fontWeight: FontWeight.w600,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Choose your Persona',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.onSurface,
+                            letterSpacing: 1,
+                          ),
                         ),
-                        onSelected: (_) => setState(() => _selected = p),
-                      );
-                    }).toList(),
+                        const SizedBox(height: 16),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: Persona.values.map((p) {
+                            final selected = _selected == p;
+                            final themeData = PersonaTheme.forPersona(p);
+                            return ChoiceChip(
+                              label: Text(PersonaTheme.personaLabel(p),
+                                  style: const TextStyle(letterSpacing: 1)),
+                              selected: selected,
+                              selectedColor: themeData.primary,
+                              backgroundColor: isDark ? const Color(0xFF0D0F16) : const Color(0xFFF1F3F6),
+                              labelStyle: TextStyle(
+                                color: selected ? themeData.onPrimary : theme.colorScheme.onSurface,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              onSelected: (_) => setState(() => _selected = p),
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 32),
 
+                  // Awakener name input
                   TextField(
                     controller: _nameController,
                     decoration: InputDecoration(
@@ -118,7 +138,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       onPressed: () => _awaken(ref),
                       child: const Text(
                         'BEGIN AWAKENING',
-                        style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 1.2),
+                        style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: 2),
                       ),
                     ),
                   ),
@@ -126,7 +146,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   Text(
                     'Offline-first • Your data stays on this device',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurface.withOpacity(0.5),
+                      color: theme.colorScheme.onSurfaceMuted,
                     ),
                   ),
                 ],
@@ -160,7 +180,4 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           hasAwakenedHabit: false,
         );
   }
-
-  bool isDark(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark;
 }

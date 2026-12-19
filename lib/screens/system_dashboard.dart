@@ -7,12 +7,12 @@ import 'package:system_leveler/core/theme/persona.dart';
 import 'package:system_leveler/models/habit.dart';
 import 'package:system_leveler/models/player.dart';
 import 'package:system_leveler/models/task.dart';
+import 'package:system_leveler/models/reward.dart';
 import 'package:system_leveler/providers/habit_provider.dart';
 import 'package:system_leveler/providers/player_provider.dart';
 import 'package:system_leveler/providers/reward_provider.dart';
 import 'package:system_leveler/providers/task_provider.dart';
 import 'package:system_leveler/providers/theme_provider.dart';
-import 'package:system_leveler/models/reward.dart';
 import 'package:system_leveler/widgets/exp_bar.dart';
 import 'package:system_leveler/widgets/habit_card.dart';
 import 'package:system_leveler/widgets/level_up_popup.dart';
@@ -22,6 +22,7 @@ import 'package:system_leveler/widgets/persona_chip.dart';
 
 /// The "System" dashboard: daily quests (habits + tasks), RPG level/EXP,
 /// Persona theming, and the 21-Day Awakening tracker.
+/// Styled after Solo Leveling's system interface: dark, immersive, glowing accents.
 class SystemDashboard extends ConsumerStatefulWidget {
   const SystemDashboard({super.key});
 
@@ -94,7 +95,10 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
     });
 
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         title: const Text('SYSTEM'),
         centerTitle: true,
         actions: [
@@ -117,7 +121,7 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
       ),
       body: CustomScrollView(
         slivers: [
-          // Player header card (RPG stats)
+          // Player header card (RPG stats) - quest log style
           SliverToBoxAdapter(
             child: _PlayerHeader(
               player: player,
@@ -125,9 +129,9 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
               isDark: Theme.of(context).brightness == Brightness.dark,
             ),
           ),
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          const SliverToBoxAdapter(child: SizedBox(height: 20)),
 
-          // Quick add habit
+          // Quick add habit - system terminal input
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -137,7 +141,7 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
                     child: TextField(
                       controller: _habitController,
                       decoration: InputDecoration(
-                        hintText: 'New daily quest (habit)',
+                        hintText: 'New daily quest...',
                         prefixIcon: const Icon(Icons.add_task_outlined),
                       ),
                       onSubmitted: (_) => _addHabit(ref),
@@ -155,9 +159,9 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
               ),
             ),
           ),
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          const SliverToBoxAdapter(child: SizedBox(height: 20)),
 
-          // Habits section
+          // Habits section header
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -168,15 +172,14 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
                     'DAILY QUESTS (21-Day Awakening)',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
-                      letterSpacing: 1.5,
+                      letterSpacing: 2,
                       color: accent.primary,
                     ),
                   ),
-                  const Spacer(),
                   Text(
-                    '$completedToday / ${activeHabits.length} done',
+                    '$completedToday / ${activeHabits.length}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: accent.success,
+                      color: accent.secondary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -184,7 +187,7 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
               ),
             ),
           ),
-          const SliverToBoxAdapter(child: SizedBox(height: 10)),
+          const SliverToBoxAdapter(child: SizedBox(height: 12)),
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             sliver: SliverList(
@@ -202,7 +205,7 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
               ),
             ),
           ),
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          const SliverToBoxAdapter(child: SizedBox(height: 28)),
 
           // Tasks section
           if (pendingTasks.isNotEmpty)
@@ -213,13 +216,13 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
                   'TASKS',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 1.5,
+                    letterSpacing: 2,
                     color: accent.primary,
                   ),
                 ),
               ),
             ),
-          if (pendingTasks.isNotEmpty) const SliverToBoxAdapter(child: SizedBox(height: 10)),
+          if (pendingTasks.isNotEmpty) const SliverToBoxAdapter(child: SizedBox(height: 12)),
           if (pendingTasks.isNotEmpty)
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -239,10 +242,10 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
                 ),
               ),
             ),
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
+          const SliverToBoxAdapter(child: SizedBox(height: 28)),
 
           // Bottom padding for FAB
-          const SliverToBoxAdapter(child: SizedBox(height: 90)),
+          const SliverToBoxAdapter(child: SizedBox(height: 100)),
         ],
       ),
       floatingActionButton: Column(
@@ -319,7 +322,7 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
               leading: PersonaChip(persona: p, size: 24),
               title: Text(PersonaTheme.personaLabel(p)),
               trailing: themeState.persona == p
-                  ? const Icon(Icons.check, color: Colors.green)
+                  ? const Icon(Icons.check, color: Colors.white)
                   : null,
               onTap: () {
                 final current = ref.read(playerProvider).player;
@@ -354,9 +357,9 @@ class _SystemDashboardState extends ConsumerState<SystemDashboard> {
                   radius: 16,
                   backgroundColor: isUnlocked
                       ? accent.primary
-                      : Colors.grey.shade400,
+                      : const Color(0xFF2A2C34),
                   child: Icon(r.icon,
-                      color: isUnlocked ? Colors.white : Colors.white70, size: 20),
+                      color: isUnlocked ? Colors.white : Colors.white38, size: 20),
                 ),
                 title: Text(r.title,
                     style: TextStyle(
@@ -411,12 +414,12 @@ class _PlayerHeader extends ConsumerWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: accent.outline, width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: accent.primary.withOpacity(0.18),
-            blurRadius: 16,
+            color: accent.glow.withOpacity(0.25),
+            blurRadius: 24,
             offset: const Offset(0, 8),
           ),
         ],
@@ -426,15 +429,22 @@ class _PlayerHeader extends ConsumerWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: accent.primaryContainer,
-                child: Text(
-                  name.isNotEmpty ? name[0].toUpperCase() : 'A',
-                  style: TextStyle(
-                    color: accent.primary,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 24,
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: accent.primaryContainer.withOpacity(0.3),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: accent.outline, width: 1.5),
+                ),
+                child: Center(
+                  child: Text(
+                    name.isNotEmpty ? name[0].toUpperCase() : 'A',
+                    style: TextStyle(
+                      color: accent.primary,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 24,
+                    ),
                   ),
                 ),
               ),
@@ -448,6 +458,7 @@ class _PlayerHeader extends ConsumerWidget {
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: Theme.of(context).colorScheme.onSurface,
+                        letterSpacing: 1,
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -460,6 +471,7 @@ class _PlayerHeader extends ConsumerWidget {
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: accent.secondary,
                             fontWeight: FontWeight.w700,
+                            letterSpacing: 1,
                           ),
                         ),
                       ],
@@ -471,11 +483,11 @@ class _PlayerHeader extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
               value: expProgress,
               minHeight: 10,
-              backgroundColor: accent.outline.withOpacity(0.4),
+              backgroundColor: accent.outline.withOpacity(0.3),
               valueColor: AlwaysStoppedAnimation(accent.primary),
             ),
           ),
@@ -486,15 +498,17 @@ class _PlayerHeader extends ConsumerWidget {
               Text(
                 'EXP ${p?.exp ?? 0} / ${p?.expToNext ?? 100}',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onSurfaceMuted,
                   fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
                 ),
               ),
               Text(
                 'Next level',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                  color: Theme.of(context).colorScheme.onSurfaceMuted,
                   fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
                 ),
               ),
             ],

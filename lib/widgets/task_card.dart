@@ -21,9 +21,9 @@ class TaskCard extends StatelessWidget {
 
   Color _priorityColor() {
     switch (task.priority) {
-      case 3: return const Color(0xFFF44336); // high = red
-      case 2: return const Color(0xFFF9A825); // med = amber
-      default: return const Color(0xFF4CAF50); // low = green
+      case 3: return const Color(0xFFFF4444); // high = red
+      case 2: return const Color(0xFFFFB800); // med = amber
+      default: return const Color(0xFF00FF88); // low = system green
     }
   }
 
@@ -33,22 +33,37 @@ class TaskCard extends StatelessWidget {
     final done = task.isCompleted;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: done ? Colors.transparent : accent.outline,
-          width: 1.2,
+          width: 1.5,
         ),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        leading: Checkbox(
-          value: done,
-          onChanged: (v) => onToggle(v ?? false),
-          activeColor: accent.success,
-          checkColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        leading: Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            color: done ? accent.success : Colors.transparent,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: done ? accent.success : accent.outline,
+              width: 1.5,
+            ),
+          ),
+          child: Checkbox(
+            value: done,
+            onChanged: (v) => onToggle(v ?? false),
+            activeColor: accent.success,
+            checkColor: Colors.white,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.compact,
+            side: BorderSide.none,
+          ),
         ),
         title: Text(
           task.title,
@@ -58,13 +73,15 @@ class TaskCard extends StatelessWidget {
                 ? Theme.of(context).colorScheme.onSurface.withOpacity(0.5)
                 : Theme.of(context).colorScheme.onSurface,
             decoration: done ? TextDecoration.lineThrough : TextDecoration.none,
+            letterSpacing: 0.5,
           ),
         ),
         subtitle: task.note != null && task.note!.isNotEmpty
             ? Text(
                 task.note!,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                  color: Theme.of(context).colorScheme.onSurfaceMuted,
+                  letterSpacing: 0.3,
                 ),
               )
             : null,
@@ -82,7 +99,7 @@ class TaskCard extends StatelessWidget {
             const SizedBox(width: 12),
             IconButton(
               icon: const Icon(Icons.delete_outline, size: 20),
-              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+              color: Theme.of(context).colorScheme.onSurfaceMuted.withOpacity(0.6),
               onPressed: onDelete,
               tooltip: 'Delete task',
             ),

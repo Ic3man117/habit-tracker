@@ -1,6 +1,7 @@
 library system_leveler.widgets.level_up_popup;
 
 import 'package:flutter/material.dart';
+import 'package:system_leveler/core/theme/persona.dart';
 
 /// Full-screen dopamine celebration shown when the player levels up.
 class LevelUpPopup extends StatelessWidget {
@@ -23,9 +24,9 @@ class LevelUpPopup extends StatelessWidget {
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(24),
       child: Container(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
-          color: theme.cardColor,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: accent.primary, width: 2),
           boxShadow: [
@@ -39,21 +40,22 @@ class LevelUpPopup extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Big "LEVEL UP!" text with a glow
+            // Big "SYSTEM" text with a glow
             Text(
               'SYSTEM',
               style: theme.textTheme.displaySmall?.copyWith(
                 fontWeight: FontWeight.w900,
-                letterSpacing: 3,
+                letterSpacing: 4,
                 color: accent.primary,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Text(
               'LEVEL UP!',
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w900,
-                color: theme.colorScheme.onSurface,
+                color: Theme.of(context).colorScheme.onSurface,
+                letterSpacing: 2,
               ),
             ),
             const SizedBox(height: 12),
@@ -61,17 +63,14 @@ class LevelUpPopup extends StatelessWidget {
               'You have reached Level $newLevel.',
               textAlign: TextAlign.center,
               style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.onSurface.withOpacity(0.7),
+                color: Theme.of(context).colorScheme.onSurfaceMuted,
+                letterSpacing: 1,
               ),
             ),
-            const SizedBox(height: 24),
-            Container(
+            const SizedBox(height: 28),
+            SizedBox(
               width: double.infinity,
               height: 56,
-              decoration: BoxDecoration(
-                color: accent.primary,
-                borderRadius: BorderRadius.circular(14),
-              ),
               child: ElevatedButton(
                 onPressed: onDismiss,
                 style: ElevatedButton.styleFrom(
@@ -82,7 +81,7 @@ class LevelUpPopup extends StatelessWidget {
                   'CONTINUE',
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
-                    letterSpacing: 1.5,
+                    letterSpacing: 2,
                   ),
                 ),
               ),

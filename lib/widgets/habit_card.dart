@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:system_leveler/core/theme/persona.dart';
 import 'package:system_leveler/models/habit.dart';
 
-/// A habit / daily quest card with streak + 21-day awakening progress.
+/// A habit / daily quest card with quest-log styling, streak, and 21-day awakening progress.
 class HabitCard extends StatelessWidget {
   final HabitModel habit;
   final PersonaTheme accent;
@@ -23,58 +23,76 @@ class HabitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final awakened = habit.isAwakened;
+    final done = habit.lastDoneAt != null;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: awakened ? accent.success : accent.outline,
-          width: awakened ? 2 : 1.2,
+          width: awakened ? 2 : 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: (awakened ? accent.success : accent.primary)
-                .withOpacity(awakened ? 0.25 : 0.1),
-            blurRadius: awakened ? 20 : 8,
+            color: (awakened ? accent.success : accent.glow)
+                .withOpacity(awakened ? 0.3 : 0.15),
+            blurRadius: awakened ? 24 : 12,
             offset: const Offset(0, 6),
           ),
         ],
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: Checkbox(
-          value: habit.lastDoneAt != null,
-          onChanged: (_) => onToggle(),
-          activeColor: accent.success,
-          checkColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        leading: Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: done ? accent.success : Colors.transparent,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: done ? accent.success : accent.outline,
+              width: 1.5,
+            ),
+          ),
+          child: Checkbox(
+            value: done,
+            onChanged: (_) => onToggle(),
+            activeColor: accent.success,
+            checkColor: Colors.white,
+            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            visualDensity: VisualDensity.compact,
+            side: BorderSide.none,
+          ),
         ),
         title: Text(
           habit.name,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
-            color: habit.lastDoneAt != null
+            color: done
                 ? Theme.of(context).colorScheme.onSurface.withOpacity(0.5)
                 : Theme.of(context).colorScheme.onSurface,
-            decoration: habit.lastDoneAt != null
-                ? TextDecoration.lineThrough
-                : TextDecoration.none,
+            decoration: done ? TextDecoration.lineThrough : TextDecoration.none,
+            letterSpacing: 0.5,
           ),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 4),
-            LinearProgressIndicator(
-              value: habit.progress,
-              minHeight: 6,
-              backgroundColor: accent.outline.withOpacity(0.3),
-              valueColor: AlwaysStoppedAnimation(
-                awakened ? accent.success : accent.primary,
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: habit.progress,
+                minHeight: 6,
+                backgroundColor: accent.outline.withOpacity(0.3),
+                valueColor: AlwaysStoppedAnimation(
+                  awakened ? accent.success : accent.primary,
+                ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Row(
               children: [
                 _StatChip(
@@ -98,10 +116,11 @@ class HabitCard extends StatelessWidget {
                 ],
                 const Spacer(),
                 Text(
-                  '${(habit.progress * 100).round()}% of 21 days',
+                  '${(habit.progress * 100).round()}% / 21 days',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                    color: Theme.of(context).colorScheme.onSurfaceMuted,
                     fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
                   ),
                 ),
               ],
@@ -110,9 +129,9 @@ class HabitCard extends StatelessWidget {
         ),
         trailing: IconButton(
           icon: const Icon(Icons.delete_outline, size: 20),
-          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+          color: Theme.of(context).colorScheme.onSurfaceMuted.withOpacity(0.6),
           onPressed: onDelete,
-          tooltip: 'Delete habit',
+          tooltip: 'Delete quest',
         ),
       ),
     );
@@ -132,12 +151,13 @@ class _StatChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withOpacity(0.15),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.35)),
+        border: Border.all(color: color.withOpacity(0.4)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -150,6 +170,7 @@ class _StatChip extends StatelessWidget {
               color: color,
               fontWeight: FontWeight.w700,
               fontSize: 11,
+              letterSpacing: 0.5,
             ),
           ),
         ],

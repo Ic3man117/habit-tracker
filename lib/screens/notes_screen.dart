@@ -166,7 +166,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
               // Award small EXP for journaling
               ref.read(playerProvider.notifier).addExp(Player.noteExp);
               ref.read(rewardProvider.notifier).evaluate(
-                    player: ref.read(playerProvider).value!.player,
+                    player: ref.read(playerProvider).player,
                     totalHabitsCompleted: 0,
                     totalTasksCompleted: 0,
                     maxStreak: 0,

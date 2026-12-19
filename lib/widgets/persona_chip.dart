@@ -22,8 +22,8 @@ class PersonaChip extends StatelessWidget {
         border: Border.all(color: Colors.white, width: 2),
         boxShadow: [
           BoxShadow(
-            color: themeData.primary.withOpacity(0.45),
-            blurRadius: 6,
+            color: themeData.primary.withOpacity(0.5),
+            blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
