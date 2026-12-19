@@ -32,4 +32,4 @@ The core mechanic is the "21-Day Awakening." Users commit to habits to "level up
 1. **Login/Onboarding:** User chooses their "Persona" (this saves the theme accent).
 2. **Dashboard:** The "System" screen shows daily quests (Tasks/Habits).
 3. **Execution:** User clicks a habit. A "System Level-Up" animation triggers (or a gratifying UI change).
-4. **Offline Use:** User goes offline. Edits persist locally. Internet restoration triggers aackground sync.
+4. **Offline Use:** User goes offline. Edits persist locally. Internet restoration triggers a silent background sync.
